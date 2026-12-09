@@ -18,6 +18,7 @@ import getIndexedAttributes from "./getIndexedAttributes"
 import getIndexedAttributeValues from "./getIndexedAttributeValues"
 import cancellation from "./cancellation";
 import core from "./core";
+import userDevice from "./userDevice";
 
 describe("Loop54", function () {
     
@@ -42,4 +43,5 @@ describe("Loop54", function () {
     describe("request.cancel", cancellation);
 
     describe("core", core);
+    describe("userDevice", userDevice);
 });

@@ -1,6 +1,13 @@
 import axios from "axios";
 import cookies from "./cookies.js";
 
+const USER_DEVICE_HEADER = "user-device";
+const USER_DEVICE_WARNING_INTERVAL_MS = 60 * 1000;
+
+// Module-wide state for rate-limiting the unknown User-Device warning,
+// shared by all clients so that creating a client per request does not cause log-spam.
+let userDeviceWarningState = { lastWarnedAt: null, suppressed: 0 };
+
 let core = {
 
     versions: {
@@ -9,9 +16,6 @@ let core = {
         libVersion: "1.19.5454545454-build-number",
         apiVersion: "V3"
     },
-
-    userIdCookieKey: "Loop54User",
-    userIdCookiePath: "/",
 
     setUserId: function () {
         var text = "";
@@ -35,7 +39,66 @@ let core = {
         return cookies.removeItem(core.userIdCookieKey, core.userIdCookiePath);
     },
 
-    call: function (endpoint, path, body, method, callback, userId, apiKey, customHeaders) {
+    userIdCookieKey: "Loop54User",
+    userIdCookiePath: "/",
+
+    /**
+     * The values accepted by the engine for the User-Device header.
+     */
+    userDevices: Object.freeze({
+        DESKTOP: "Desktop",
+        MOBILE: "Mobile",
+        UNKNOWN: "Unknown"
+    }),
+
+    /**
+     * Maps a User-Device value case-insensitively to one of the accepted values.
+     * Returns null for blank values (the header should then be omitted, so the engine detects the device itself).
+     * Unrecognized values are replaced with "Unknown" and a rate-limited warning is logged.
+     */
+    normalizeUserDevice: function (value) {
+        if (value === null || value === undefined)
+            return null;
+
+        var trimmed = String(value).trim();
+        if (trimmed.length === 0)
+            return null;
+
+        for (const key in core.userDevices) {
+            if (core.userDevices[key].toLowerCase() === trimmed.toLowerCase())
+                return core.userDevices[key];
+        }
+
+        core.warnUnknownUserDevice(value);
+        return core.userDevices.UNKNOWN;
+    },
+
+    warnUnknownUserDevice: function (value) {
+        var now = Date.now();
+        var state = userDeviceWarningState;
+
+        if (state.lastWarnedAt !== null && now - state.lastWarnedAt < USER_DEVICE_WARNING_INTERVAL_MS) {
+            state.suppressed++;
+            return;
+        }
+
+        var allowed = Object.keys(core.userDevices).map(function (key) { return core.userDevices[key]; }).join(", ");
+        var message = "Loop54: Unknown User-Device \"" + value + "\", sending \"" + core.userDevices.UNKNOWN +
+            "\" instead. Accepted values are: " + allowed + " (case-insensitive).";
+        if (state.suppressed > 0)
+            message += " (" + state.suppressed + " similar warning(s) suppressed)";
+
+        console.warn(message);
+        state.lastWarnedAt = now;
+        state.suppressed = 0;
+    },
+
+    // For tests only.
+    _resetUserDeviceWarning: function () {
+        userDeviceWarningState = { lastWarnedAt: null, suppressed: 0 };
+    },
+
+    call: function (endpoint, path, body, method, callback, userId, apiKey, customHeaders, userDevice) {
 
         if(!userId)
             userId = core.getUserId();
@@ -49,6 +112,9 @@ let core = {
             "lib-version": "JS:" + core.versions.libVersion,
             "api-version": core.versions.apiVersion,
         }
+
+        if (userDevice !== null && userDevice !== undefined)
+            headers[USER_DEVICE_HEADER] = core.normalizeUserDevice(userDevice);
 
         if(customHeaders){
             for (const key in customHeaders) {
