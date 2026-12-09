@@ -145,6 +145,20 @@ __Configuration example with custom user ID__
 var client = Loop54.getClient('URL_TO_YOUR_ENDPOINT','YOUR_USER_ID');
 ```
 
+### User-Device tracking for KPIs
+
+If you already know which device the shopper is using, you can pass it to the engine via the `user-device`
+header. The possible values are `Desktop`, `Mobile` and `Unknown`. Use `Unknown` __ONLY__ when you have device detection in place,
+but it can't tell the device with confidence. You can use `Loop54.userDevices`, as it contains the accepted constants. 
+If you have no device detection, or aren't sure, leave it unset: the engine
+then infers the device from the User-Agent, if one is available.
+
+__Configuration example with user device__
+
+```js
+var client = Loop54.getClient('URL_TO_YOUR_ENDPOINT', null, null, null, Loop54.userDevices.MOBILE);
+```
+
 ### Features
 
 The connector supports the following API operations:
