@@ -78,6 +78,21 @@ module.exports = function () {
                 expect(warnStub.firstCall.args[0]).to.contain("\"Tablet\"");
             });
         });
+
+        it("Takes precedence over a User-Device header in customHeaders, in any casing", () => {
+            const customHeaders = { "User-Device": "Desktop", "USER-DEVICE": "Unknown", foo: "bar" };
+            return sentHeaders(getClient(common.endpoint, null, null, customHeaders, "mobile")).then(headers => {
+                expect(headers["user-device"]).to.equal("Mobile");
+                expect(headers["foo"]).to.equal("bar");
+            });
+        });
+
+        it("Lets a User-Device header in customHeaders through unchanged when not set", () => {
+            const customHeaders = { "User-Device": "Desktop" };
+            return sentHeaders(getClient(common.endpoint, null, null, customHeaders)).then(headers => {
+                expect(headers["user-device"]).to.equal("Desktop");
+            });
+        });
     });
 
     describe("warning rate limit", () => {

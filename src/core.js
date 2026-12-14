@@ -113,14 +113,14 @@ let core = {
             "api-version": core.versions.apiVersion,
         }
 
-        if (userDevice !== null && userDevice !== undefined)
-            headers[USER_DEVICE_HEADER] = core.normalizeUserDevice(userDevice);
-
         if(customHeaders){
             for (const key in customHeaders) {
                 headers[key] = customHeaders[key];
             }
         }
+
+        if (userDevice !== null && userDevice !== undefined)
+            headers[USER_DEVICE_HEADER] = core.normalizeUserDevice(userDevice);
 
         if(apiKey)
             headers["Loop54-key"] = apiKey;
