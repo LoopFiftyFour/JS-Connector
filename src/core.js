@@ -13,7 +13,7 @@ let core = {
     versions: {
         // Do not change `libVersion` manually. See README.
         // The "5454545454-build-number" part will be replaced automatically during the build process.
-        libVersion: "1.20.5454545454-build-number",
+        libVersion: "1.21.5454545454-build-number",
         apiVersion: "V3"
     },
 
