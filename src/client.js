@@ -6,8 +6,10 @@ import core from './core.js';
  * @param {string} userId A unique identifier of the end user that initiated the action. If left falsy, cookies will be used to track user ID.
  * @param {string} apiKey Your API key. This is required for administrative operations.
  * @param {object} customHeaders Object of custom headers to be set with the calls.
-*/
-function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
+ * @param {string} userDevice The device of the user: "Desktop", "Mobile" or "Unknown" (case-insensitive).
+ *   If left blank, the engine detects the device itself. Other values are sent as "Unknown" and a warning is logged.
+ */
+function getLoop54Client (endpoint, userId, apiKey, customHeaders, userDevice) {
 
     if (typeof endpoint !== 'string' || endpoint.length === 0) {
         throw new Error('Parameter "endpoint" must be present and have a non-zero length.');
@@ -38,6 +40,12 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
         customHeaders: customHeaders,
 
         /**
+         * The device of the user, sent as User-Device header. One of "Desktop", "Mobile" or "Unknown".
+         * If left blank, the engine detects the device itself.
+         */
+        userDevice: userDevice,
+
+        /**
          * Used for performing autocomplete requests to the engine.
          * @param {string} query The query to find suggestions.
          */
@@ -59,7 +67,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                 query: query,
                 queriesOptions: core.deleteCustomData(options),
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -104,7 +112,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
             return core.call(this.endpoint, "/createEvents", {
                 events: [event],
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -139,7 +147,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
             return core.call(this.endpoint, "/createEvents", {
                 events: events,
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -165,7 +173,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                 entity: entity,
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData,
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -191,7 +199,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                 entity: entity,
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData,
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -217,7 +225,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                 entities: entities,
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData,
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -235,7 +243,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
             return core.call(this.endpoint, "/getRecommendedEntities", {
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData,
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -279,7 +287,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                 entityType,
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData,
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -323,7 +331,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                 entityType,
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData,
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -359,7 +367,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                 requestAlias: alias,
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -378,7 +386,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
             return core.call(this.endpoint, "/getEntities", {
                 resultsOptions: core.deleteCustomData(options),
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -423,7 +431,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                     facets: options.facets
                 },
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -469,7 +477,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
                         facets: options.facets
                     },
                     customData:options.customData
-                }, null, callback, this.userId, this.apiKey, this.customHeaders);
+                }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -487,7 +495,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
 
             return core.call(this.endpoint, "/sync", {
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -505,7 +513,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
 
             return core.call(this.endpoint, "/getIndexedAttributes", {
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -530,7 +538,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
             return core.call(this.endpoint, "/getIndexedAttributeValues", {
                 attributeName: attributeName,
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, this.userDevice);
         },
 
         /**
@@ -543,5 +551,10 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders) {
         }
     }
 }
+
+/**
+ * The values accepted for the userDevice parameter.
+ */
+getLoop54Client.userDevices = core.userDevices;
 
 export default getLoop54Client;
