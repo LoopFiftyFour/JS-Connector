@@ -431,7 +431,7 @@ function getLoop54Client (endpoint, userId, apiKey, customHeaders, userDevice) {
                     facets: options.facets
                 },
                 customData: options.customData
-            }, null, callback, this.userId, this.apiKey, this.customHeaders);
+            }, null, callback, this.userId, this.apiKey, this.customHeaders, userDevice);
         },
 
         /**
